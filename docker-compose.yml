@@ -1,0 +1,62 @@
+services:
+  db:
+    build: ./db
+    image: isg/wp-mariadb:1.0
+    container_name: wp_db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - wp_net
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  wordpress:
+    build: ./wordpress
+    image: isg/wp-php-fpm:1.0
+    container_name: wp_php
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: ${MARIADB_DATABASE}
+      WORDPRESS_DB_USER: ${MARIADB_USER}
+      WORDPRESS_DB_PASSWORD: ${MARIADB_PASSWORD}
+      WORDPRESS_SECRET: ${WORDPRESS_SECRET}
+    volumes:
+      - wp_data:/var/www/html
+    networks:
+      - wp_net
+
+  nginx:
+    build: ./nginx
+    image: isg/wp-nginx:1.0
+    container_name: wp_web
+    restart: unless-stopped
+    depends_on:
+      - wordpress
+    ports:
+      - "8080:80"
+    volumes:
+      - wp_data:/var/www/html:ro
+    networks:
+      - wp_net
+
+networks:
+  wp_net:
+    name: wp_net
+    driver: bridge
+
+volumes:
+  db_data:
+  wp_data:
