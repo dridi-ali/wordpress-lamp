@@ -1,6 +1,6 @@
 # Mini-Projet : Déploiement Dockerisé de WordPress (architecture LAMP)
 
-Réalisé par :
+Réalisé par : **Ali Dridi & Adam Guinichi & Aziz Sdiri & Ghada Kaabi**
 
 ## 1. Objectif
 
